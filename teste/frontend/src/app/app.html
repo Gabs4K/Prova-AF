@@ -1,0 +1,134 @@
+
+<div class="container">
+  <header>
+    <h1>Gestor Financeiro</h1>
+    <p>Controle suas receitas e despesas</p>
+  </header>
+
+  <section class="resumo">
+    <div class="card saldo">
+      <h3>Saldo atual</h3>
+      <p>{{ saldo | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+    </div>
+
+    <div class="card receita">
+      <h3>Total de receitas</h3>
+      <p>{{ totalReceitas | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+    </div>
+
+    <div class="card despesa">
+      <h3>Total de despesas</h3>
+      <p>{{ totalDespesas | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+    </div>
+  </section>
+
+  <section class="formulario">
+    <h2>{{ idEdicao ? 'Editar movimentação' : 'Nova movimentação' }}</h2>
+
+    <form (ngSubmit)="cadastrar()" #form="ngForm">
+      <label for="tipo">Tipo</label>
+      <select id="tipo" name="tipo" [(ngModel)]="movimentacao.tipo" required>
+        <option value="receita">Receita</option>
+        <option value="despesa">Despesa</option>
+      </select>
+
+      <label for="descricao">Descrição</label>
+      <input
+        id="descricao"
+        name="descricao"
+        type="text"
+        [(ngModel)]="movimentacao.descricao"
+        placeholder="Ex.: Salário ou mercado"
+        required
+      >
+
+      <label for="categoria">Categoria</label>
+      <select id="categoria" name="categoria" [(ngModel)]="movimentacao.categoria" required>
+        <option value="">Selecione uma categoria</option>
+        <option value="Salário">Salário</option>
+        <option value="Alimentação">Alimentação</option>
+        <option value="Transporte">Transporte</option>
+        <option value="Moradia">Moradia</option>
+        <option value="Lazer">Lazer</option>
+        <option value="Saúde">Saúde</option>
+        <option value="Educação">Educação</option>
+        <option value="Outros">Outros</option>
+      </select>
+
+      <label for="valor">Valor (R$)</label>
+      <input
+        id="valor"
+        name="valor"
+        type="number"
+        [(ngModel)]="movimentacao.valor"
+        min="0.01"
+        step="0.01"
+        required
+      >
+
+      <label for="data">Data</label>
+      <input id="data" name="data" type="date" [(ngModel)]="movimentacao.data" required>
+
+      <button type="submit" [disabled]="form.invalid">
+        {{ idEdicao ? 'Salvar alterações' : 'Cadastrar movimentação' }}
+      </button>
+
+      <button
+        *ngIf="idEdicao"
+        type="button"
+        class="cancelar"
+        (click)="limparFormulario()"
+      >
+        Cancelar edição
+      </button>
+    </form>
+  </section>
+
+  <section class="lista">
+    <h2>Movimentações</h2>
+
+    <label for="filtro">Filtrar por categoria</label>
+    <select id="filtro" name="filtro" [(ngModel)]="filtroCategoria">
+      <option value="">Todas as categorias</option>
+      <option *ngFor="let categoria of categorias" [value]="categoria">
+        {{ categoria }}
+      </option>
+    </select>
+
+    <p *ngIf="movimentacoesFiltradas.length === 0">
+      Nenhuma movimentação encontrada.
+    </p>
+
+    <div class="movimentacao" *ngFor="let item of movimentacoesFiltradas">
+      <div class="detalhes-movimentacao">
+        <strong>{{ item.descricao }}</strong>
+
+        <span class="categoria" [ngClass]="'categoria-' + item.categoria">
+          {{ item.categoria }}
+        </span>
+
+        <small>{{ item.data | date:'dd/MM/yyyy':'':'pt-BR' }}</small>
+      </div>
+
+      <div class="acoes">
+        <strong
+          [class.valor-receita]="item.tipo === 'receita'"
+          [class.valor-despesa]="item.tipo === 'despesa'"
+        >
+          {{ item.tipo === 'receita' ? '+' : '-' }}
+          {{ item.valor | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+        </strong>
+
+        <button type="button" class="editar" (click)="editar(item)">
+          Editar
+        </button>
+
+        <button type="button" class="excluir" (click)="excluir(item._id)">
+          Excluir
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<router-outlet />
